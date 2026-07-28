@@ -5,7 +5,7 @@ use crate::session::Session;
 use uuid::Uuid;
 
 /// Repository trait (Port) defining persistence operations for Products.
-pub trait ProductRepository {
+pub trait ProductRepository: Send + Sync {
     /// Saves a product to the database.
     fn save(&self, product: &Product) -> Result<(), String>;
 
@@ -14,7 +14,7 @@ pub trait ProductRepository {
 }
 
 /// Repository trait (Port) defining persistence operations for User Accounts in `identity_db`.
-pub trait AccountRepository {
+pub trait AccountRepository: Send + Sync {
     /// Saves a new account or updates an existing account.
     fn save_account(&self, account: &Account) -> Result<(), String>;
 
@@ -26,7 +26,7 @@ pub trait AccountRepository {
 }
 
 /// Repository trait (Port) defining persistence operations for User Profiles.
-pub trait UserProfileRepository {
+pub trait UserProfileRepository: Send + Sync {
     /// Saves or updates a user profile.
     fn save_profile(&self, profile: &UserProfile) -> Result<(), String>;
 
@@ -35,7 +35,7 @@ pub trait UserProfileRepository {
 }
 
 /// Repository trait (Port) defining persistence operations for active Sessions.
-pub trait SessionRepository {
+pub trait SessionRepository: Send + Sync {
     /// Saves a new active session.
     fn save_session(&self, session: &Session) -> Result<(), String>;
 
