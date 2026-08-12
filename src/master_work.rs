@@ -1,54 +1,75 @@
+use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-/// Definisce le categorie delle opere supportate dal nostro sistema
+/// Supported work categories in the AUC platform
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum WorkType {
     Book,
     ComicUs,
     MangaAs,
 }
 
-/// Rappresenta l'astrazione pura di un'opera letteraria (Il Cuore del Catalogo)
+impl WorkType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            WorkType::Book => "Book",
+            WorkType::ComicUs => "ComicUs",
+            WorkType::MangaAs => "MangaAs",
+        }
+    }
+
+    pub fn from_str(s: &str) -> Option<Self> {
+        match s {
+            "Book" => Some(WorkType::Book),
+            "ComicUs" => Some(WorkType::ComicUs),
+            "MangaAs" => Some(WorkType::MangaAs),
+            _ => None,
+        }
+    }
+}
+
+/// Abstract representation of a literary/artistic work (`MasterWork`)
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MasterWork {
     pub id: Uuid,
     pub original_title: String,
     pub author_id: Uuid,
     pub work_type: WorkType,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
 }
 
-// Il blocco 'impl' ci permette di definire metodi e costruttori per la nostra struct
 impl MasterWork {
-    /// Costruttore principale per creare una nuova MasterWork
+    /// Creates a new MasterWork domain entity with UUID v7
     pub fn new(original_title: String, author_id: Uuid, work_type: WorkType) -> Self {
+        let now = Utc::now();
         Self {
-            id: Uuid::now_v7(), // Genera automaticamente un UUID v7 basato sul tempo
-            original_title,     // Shorthand syntax: equivale a original_title: original_title
+            id: Uuid::now_v7(),
+            original_title,
             author_id,
             work_type,
+            created_at: now,
+            updated_at: now,
         }
     }
 }
 
-// ... (codice precedente: enum WorkType, struct MasterWork, impl MasterWork)
-
 #[cfg(test)]
 mod tests {
-    // Importa tutto ciò che è definito nel file principale (MasterWork, WorkType, ecc.)
     use super::*;
 
     #[test]
     fn test_masterwork_creation() {
-        // 1. Arrange: Prepariamo i dati di input
         let expected_title = String::from("Berserk");
         let fake_author_id = Uuid::now_v7();
 
-        // 2. Act: Eseguiamo l'azione da testare (istanziamo la struct)
         let master = MasterWork::new(expected_title, fake_author_id, WorkType::MangaAs);
 
-        // 3. Assert: Verifichiamo che il risultato sia quello atteso
         assert_eq!(master.original_title, "Berserk");
         assert_eq!(master.author_id, fake_author_id);
-
-        // Verifichiamo magicamente che l'ID generato sia un vero UUID v7!
         assert_eq!(master.id.get_version_num(), 7);
+        assert_eq!(master.work_type.as_str(), "MangaAs");
     }
 }
+
